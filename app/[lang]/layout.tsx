@@ -56,12 +56,11 @@ export default async function LangLayout({
       lang={lang === "zh" ? "zh-CN" : "en"}
       data-scroll-behavior="smooth"
     >
-      <body className="text-[color:var(--ink)] antialiased">
-        <div className="unified-theme">
-          <Nav lang={lang} otherArticleSlugs={otherArticleSlugs} />
-          {children}
-          <SiteFooter lang={lang} />
-        </div>
+      <body>
+        <a className="skip-link" href="#mainContent">{lang === "zh" ? "跳到正文" : "Skip to content"}</a>
+        <Nav lang={lang} otherArticleSlugs={otherArticleSlugs} />
+        {children}
+        <SiteFooter lang={lang} />
       </body>
     </html>
   );

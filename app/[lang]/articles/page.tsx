@@ -5,6 +5,7 @@ import { getSortedPostsData } from "@/lib/posts";
 import { pageCopy } from "@/lib/portfolio";
 import { pageMetadata } from "@/lib/site-metadata";
 import { ArticleIndex, ArticleIndexFallback } from "./ArticleIndex";
+import styles from "./writing.module.css";
 
 interface Props {
   params: Promise<{ lang: string }>;
@@ -24,25 +25,11 @@ export default async function ArticlesPage({ params }: Props) {
   const posts = getSortedPostsData(lang);
 
   return (
-    <main id="mainContent" className={lang === "zh" ? "cjk-safe" : ""}>
-      <header className="page-masthead">
-        <div className="page">
-          <p className="page-kicker">{c.kicker}</p>
-          <h1 className="page-title">{c.title}</h1>
-        </div>
-      </header>
-      <section className="content-section">
-        <div className="page section-grid">
-          <p className="section-label">01 / {c.title}</p>
-          <div>
-            <Suspense
-              fallback={<ArticleIndexFallback lang={lang} posts={posts} />}
-            >
-              <ArticleIndex lang={lang} posts={posts} />
-            </Suspense>
-          </div>
-        </div>
-      </section>
+    <main id="mainContent" className={styles.archive}>
+      <h1>{c.title}</h1>
+      <Suspense fallback={<ArticleIndexFallback lang={lang} posts={posts} />}>
+        <ArticleIndex lang={lang} posts={posts} />
+      </Suspense>
     </main>
   );
 }

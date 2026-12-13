@@ -1,151 +1,69 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { Locale } from "@/lib/dictionaries";
-import {
-  localized,
-  pageCopy,
-  projects,
-  researchQuestions,
-} from "@/lib/portfolio";
+import { pageCopy } from "@/lib/portfolio";
 import { localPath, pageMetadata } from "@/lib/site-metadata";
+import ProjectArt from "@/components/ProjectArt";
+import { portfolio } from "./cases";
+import styles from "./projects.module.css";
 
 interface Props {
-  params: Promise<{ lang: string }>;
+  params: Promise<{ lang: Locale }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { lang: raw } = await params;
-  const lang = raw as Locale;
+  const { lang } = await params;
   const c = pageCopy[lang].projects;
   return pageMetadata(lang, "projects", c.title, c.description);
 }
 
 export default async function ProjectsPage({ params }: Props) {
-  const { lang: raw } = await params;
-  const lang = raw as Locale;
-  const c = pageCopy[lang].projects;
-  const core = projects.filter((x) => x.tier === "core");
-  const other = projects.filter((x) => x.tier === "other");
-  return (
-    <main id="mainContent" className={lang === "zh" ? "cjk-safe" : ""}>
-      <Masthead kicker={c.kicker} title={c.title} />
-      <ProjectSection label={c.coreLabel} title={c.coreTitle}>
-        {core.map((p, i) => (
-          <ProjectCase key={p.id} project={p} index={i + 1} lang={lang} />
-        ))}
-      </ProjectSection>
-      <ProjectSection label={c.otherLabel} title={c.otherTitle}>
-        {other.map((p, i) => (
-          <ProjectCase
-            key={p.id}
-            project={p}
-            index={core.length + i + 1}
-            lang={lang}
-          />
-        ))}
-      </ProjectSection>
-    </main>
-  );
-}
+  const { lang } = await params;
+  const zh = lang === "zh";
 
-function Masthead({ kicker, title }: { kicker: string; title: string }) {
   return (
-    <header className="page-masthead">
-      <div className="page">
-        <p className="page-kicker">{kicker}</p>
-        <h1 className="page-title">{title}</h1>
-      </div>
-    </header>
-  );
-}
-
-function ProjectSection({
-  label,
-  title,
-  children,
-}: {
-  label: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="content-section">
-      <div className="page section-grid">
-        <p className="section-label">{label}</p>
-        <div>
-          <div className="section-header">
-            <h2 className="section-title">{title}</h2>
-          </div>
-          <div className="case-list">{children}</div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ProjectCase({
-  project: p,
-  index,
-  lang,
-}: {
-  project: (typeof projects)[number];
-  index: number;
-  lang: Locale;
-}) {
-  const copy = pageCopy[lang].projects;
-  const related = researchQuestions.filter((q) =>
-    q.relatedProjectIds.includes(p.id),
-  );
-  return (
-    <article className="case" id={p.id}>
-      <header className="case-head">
-        <span className="item-index">{String(index).padStart(2, "0")}</span>
-        <div>
-          <p className="item-type">{localized(p.type, lang)}</p>
-          <h3 className="item-title">{p.title}</h3>
-        </div>
-        <p className="item-question">{localized(p.question, lang)}</p>
+    <main id="mainContent" className={styles.archive}>
+      <header className={styles.heading}>
+        <h1>{pageCopy[lang].projects.title}</h1>
+        <fieldset className={styles.view}>
+          <legend className="sr-only">{zh ? "项目显示方式" : "Project view"}</legend>
+          <label>
+            <input type="radio" name="view" value="grid" defaultChecked className="sr-only" />
+            <span>
+              <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+                <path d="M1 1h7v7H1zM10 1h7v7h-7zM1 10h7v7H1zM10 10h7v7h-7z"/>
+              </svg>
+              {zh ? "画廊" : "Gallery"}
+            </span>
+          </label>
+          <label>
+            <input type="radio" name="view" value="list" className="sr-only" />
+            <span>
+              <svg viewBox="0 0 18 18" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M1 3h16M1 9h16M1 15h16"/>
+              </svg>
+              {zh ? "列表" : "List"}
+            </span>
+          </label>
+        </fieldset>
       </header>
-      <div className="case-body">
-        <div />
-        <div className="case-meta">
-          <span className="status">{localized(p.status, lang)}</span>
-          <div className="tags">
-            {p.tags.map((t) => (
-              <span key={t}>{t}</span>
-            ))}
-          </div>
-        </div>
-        <div className="case-content">
-          <dl className="case-details">
-            <div>
-              <dt>{copy.built}</dt>
-              <dd>{localized(p.built, lang)}</dd>
-            </div>
-            <div>
-              <dt>{copy.boundary}</dt>
-              <dd>{localized(p.boundary, lang)}</dd>
-            </div>
-          </dl>
-          <div className="related-links">
-            {p.links.map((x) => (
-              <a
-                key={x.href}
-                href={x.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {localized(x.label, lang)} ↗
-              </a>
-            ))}
-            {related.map((q) => (
-              <Link key={q.id} href={`${localPath(lang, "research")}#${q.id}`}>
-                {copy.related} Q{String(q.order).padStart(2, "0")}
-              </Link>
-            ))}
-          </div>
-        </div>
+
+      <div className={styles.gallery}>
+        {portfolio.map((p, index) => (
+          <article key={p.id} id={p.id} className={styles.entry}>
+            <Link className={styles.project} href={`${localPath(lang, "projects")}/${p.id}`}>
+              <div className={styles.art} aria-hidden="true">
+                <ProjectArt id={p.id} lang={lang} preload={index < 2} />
+              </div>
+              <div className={styles.caption}>
+                <h2>{zh && p.id === "journease" ? "旅易思 Journease" : p.title}</h2>
+                <p>{p.summary[lang]}</p>
+              </div>
+              <span className={styles.arrow} aria-hidden="true">→</span>
+            </Link>
+          </article>
+        ))}
       </div>
-    </article>
+    </main>
   );
 }

@@ -1,0 +1,195 @@
+.notebook {
+  --index-width: clamp(42px, 5vw, 80px);
+  --gutter: clamp(18px, 2.5vw, 34px);
+  width: min(1440px, 89%);
+  margin-inline: auto;
+  padding-block: clamp(44px, 6vw, 96px) 96px;
+}
+
+.intro {
+  margin-bottom: clamp(36px, 4vw, 60px);
+}
+
+.intro h1 {
+  font: 400 clamp(46px, 5.4vw, 78px)/1.12 var(--serif);
+  letter-spacing: -.01em;
+}
+
+.intro p {
+  color: var(--muted);
+  margin-top: 20px;
+  max-width: 68ch;
+  text-wrap: pretty;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.note {
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 16px;
+}
+
+.note:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.summary {
+  display: block;
+  list-style: none;
+  padding-block: clamp(25px, 2.7vw, 40px);
+  cursor: pointer;
+}
+
+.summary::-webkit-details-marker { display: none; }
+
+.summary h2 {
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--index-width) minmax(0, 1fr) auto;
+  gap: var(--gutter);
+  font: 400 clamp(23px, 2.6vw, 40px)/1.35 var(--serif);
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+.index {
+  color: var(--muted);
+  font: 400 16px/1.5 var(--mono);
+  letter-spacing: 0;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+
+.toggle::before,
+.toggle::after {
+  content: "";
+  grid-area: 1/1;
+  background: currentColor;
+  width: 14px;
+  height: 1px;
+}
+
+.toggle::after { transform: rotate(90deg); }
+.note[open] .toggle::after { transform: rotate(0deg); }
+
+.summary:hover .toggle,
+.summary:focus-visible .toggle {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  gap: clamp(40px, 8vw, 120px);
+  padding-left: calc(var(--index-width) + var(--gutter));
+  padding-bottom: clamp(34px, 4vw, 64px);
+  overflow-wrap: anywhere;
+}
+
+.text {
+  max-width: 625px;
+  font: 400 17px/1.55 var(--reading);
+  color: #34332e;
+  text-wrap: pretty;
+}
+
+.text:lang(zh) { line-height: 1.85; }
+.text h3,
+.references h3 {
+  font-family: var(--sans);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+  margin: 24px 0 6px;
+}
+
+.openQuestion {
+  margin-top: 28px;
+  padding: 0 0 0 18px;
+  border-left: 1px solid var(--accent);
+  color: var(--ink);
+}
+
+.openQuestion p {
+  font: 400 clamp(20px, 1.65vw, 25px)/1.55 var(--serif);
+  letter-spacing: -.01em;
+}
+
+.openQuestion h3 {
+  margin-top: 0;
+  color: var(--accent);
+}
+
+.references {
+  align-self: start;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.references h3 {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  margin: 26px 0 3px;
+}
+
+.references h3:first-child { margin-top: 0; }
+
+.references a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  min-height: 44px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.references a svg {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.references a:hover { color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .note[open] .body { animation: reveal 240ms ease-out; }
+
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .toggle,
+  .references a {
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .toggle::after,
+  .references a svg { transition: transform 220ms ease; }
+
+  .references a:hover svg { transform: translateX(3px); }
+}
+
+@media (max-width: 800px) {
+  .notebook { --index-width: 34px; --gutter: 14px; padding-bottom: 64px; }
+  .body { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+}
+
+@media (max-width: 560px) {
+  .intro p { margin-top: 16px; }
+  .summary h2 { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .index { grid-column: 1 / -1; font-size: 14px; }
+  .body { padding-left: 0; }
+}

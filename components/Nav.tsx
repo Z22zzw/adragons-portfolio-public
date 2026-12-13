@@ -1,10 +1,12 @@
 "use client";
 
+import Wordmark from "./Wordmark";
+import { GitHubIcon } from "./Icon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type MouseEvent } from "react";
 import type { Locale } from "@/lib/dictionaries";
-import { navigation, publicLinks, type PageId } from "@/lib/portfolio";
+import { navigation, profile, publicLinks, type PageId } from "@/lib/portfolio";
 import { localPath } from "@/lib/site-metadata";
 
 interface NavProps {
@@ -19,6 +21,24 @@ export default function Nav({ lang, otherArticleSlugs }: NavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const other: Locale = lang === "zh" ? "en" : "zh";
   const pathWithoutLocale = pathname.replace(/^\/(zh|en)/, "") || "";
+  const home = !pathWithoutLocale;
+  const [pastCover, setPastCover] = useState(false);
+  const github = publicLinks.find(link => link.id === "github")!;
+
+  useEffect(() => {
+    const cover = document.getElementById("cover");
+    if (!home || !cover) {
+      setPastCover(false);
+      return;
+    }
+    const header = document.querySelector("header.site-header");
+    const observer = new IntersectionObserver(([entry]) => {
+      setPastCover(!entry.isIntersecting);
+    }, { rootMargin: `-${(header?.clientHeight ?? 84) + 1}px 0px 0px` });
+    observer.observe(cover);
+    return () => observer.disconnect();
+  }, [home]);
+
   const articleSlug = pathWithoutLocale.match(/^\/devlog\/([^/]+)$/)?.[1];
   const switchHref =
     articleSlug && !otherArticleSlugs.includes(articleSlug)
@@ -64,7 +84,7 @@ export default function Nav({ lang, otherArticleSlugs }: NavProps) {
 
   useEffect(() => {
     const closeOnDesktop = () => {
-      if (window.innerWidth > 980) setMobileOpen(false);
+      if (window.innerWidth > 760) setMobileOpen(false);
     };
 
     const observer = new ResizeObserver(closeOnDesktop);
@@ -78,7 +98,7 @@ export default function Nav({ lang, otherArticleSlugs }: NavProps) {
 
   return (
     <>
-      <header className="site-header">
+      <header className={home && !pastCover && !mobileOpen ? "site-header night" : "site-header"}>
         <div className="page">
           <nav
             className="nav-row"
@@ -86,6 +106,10 @@ export default function Nav({ lang, otherArticleSlugs }: NavProps) {
           >
             <Link
               className="brand"
+              onClick={() => {
+                setMobileOpen(false);
+                if (home) window.scrollTo({ top: 0 });
+              }}
               href={localPath(lang, "home")}
               aria-label={
                 lang === "zh"
@@ -93,12 +117,11 @@ export default function Nav({ lang, otherArticleSlugs }: NavProps) {
                   : "Return to Evan Ma home"
               }
             >
-              <span className="brand-mark" aria-hidden="true" />
-              <span>Evan Ma</span>
+              <Wordmark />
             </Link>
 
             <div className="primary-nav">
-              {navigation.map((item) => {
+              {navigation.filter(item => item.id !== "home").map((item) => {
                 const isActive = active(item.id, pathname, lang);
                 return (
                   <Link
@@ -114,29 +137,20 @@ export default function Nav({ lang, otherArticleSlugs }: NavProps) {
             </div>
 
             <div className="nav-tools">
-              {publicLinks
-                .filter((link) => !link.footerOnly)
-                .map((link) => (
-                  <a
-                    key={link.id}
-                    className="tool-link tool-link--icon"
-                    href={link.href}
-                    aria-label={link.label}
-                    title={link.label}
-                    target={link.external ? "_blank" : undefined}
-                    rel={link.external ? "noopener noreferrer" : undefined}
-                  >
-                    <Icon name={link.id} />
-                  </a>
-                ))}
+              <a className="github" href={github.href} target="_blank" rel="noopener noreferrer">
+                <GitHubIcon /> GitHub
+              </a>
+              <a className="contact" href={`mailto:${profile.email}`}>
+                {lang === "zh" ? "联系我" : "Contact"}
+              </a>
               <a
-                className="tool-link tool-link--text"
+                className="language"
                 href={switchHref}
                 onClick={handleLanguageSwitch}
                 aria-label={other === "en" ? "English" : "中文"}
                 title={other === "en" ? "English" : "中文"}
               >
-                {other === "en" ? "EN" : "中"}
+                {other === "en" ? "EN" : "中文"}
               </a>
             </div>
 
@@ -165,12 +179,12 @@ export default function Nav({ lang, otherArticleSlugs }: NavProps) {
       <div
         className={`mobile-panel ${mobileOpen ? "is-open" : ""}`}
         id="mobilePanel"
-        aria-hidden={!mobileOpen}
+        inert={!mobileOpen} hidden={!mobileOpen}
       >
         <section className="mobile-group">
           <h2>{lang === "zh" ? "站内入口" : "Explore"}</h2>
           {navigation.map((item) => (
-            <Link key={item.id} href={localPath(lang, item.id)}>
+            <Link key={item.id} onClick={() => setMobileOpen(false)} href={localPath(lang, item.id)}>
               <span>{item.label[lang]}</span>
               <span aria-hidden="true">→</span>
             </Link>
@@ -205,29 +219,4 @@ function active(id: PageId, pathname: string, lang: Locale) {
     return true;
   }
   return id === "home" ? pathname === base : pathname.startsWith(base);
-}
-
-function Icon({ name }: { name: string }) {
-  if (name === "x") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24">
-        <path d="M19.4 2.5h2.9l-7.8 8.9L24 21.5h-7.1l-5.5-7.2-6.2 7.2H2.3l8.3-9.5L1 2.5h7.3l5.3 6.8 5.8-6.8Zm-2.5 16h2L6.9 4.8h-2l12 13.7Z" />
-      </svg>
-    );
-  }
-
-  if (name === "email") {
-    return (
-      <svg className="mail-icon" aria-hidden="true" viewBox="0 0 24 24">
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <path d="m4 7 8 6 8-6" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C16.9 4.7 18 5 18 5c.6 1.6.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.8c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z" />
-    </svg>
-  );
 }

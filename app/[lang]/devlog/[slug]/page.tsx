@@ -1,11 +1,15 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import remarkGfm from "remark-gfm";
 import { getChannelLabel, getSortedPostsData, getPostData } from "@/lib/posts";
 import { getDictionary, LOCALES, type Locale } from "@/lib/dictionaries";
 import { pageCopy } from "@/lib/portfolio";
 import { serializeJsonLd, SITE_URL } from "@/lib/site-metadata";
 import type { Metadata } from "next";
+import { articleIntro } from "../../articles/articleIntro";
+import { ArticleDiagram } from "./ArticleDiagram";
+import styles from "./reader.module.css";
 
 interface Props {
   params: Promise<{ lang: string; slug: string }>;
@@ -92,44 +96,57 @@ export default async function PostPage({ params }: Props) {
     mainEntityOfPage: `${SITE_URL}/${lang}/devlog/${slug}`,
   };
   return (
-    <main
-      id="mainContent"
-      className={`article-shell ${lang === "zh" ? "cjk-safe" : ""}`}
-    >
+    <main id="mainContent" className={styles.reader}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <div className="article-layout content-wrap">
+      <div className={styles.progress} aria-hidden="true" />
+      <article>
         <nav
-          className="article-kicker"
+          className={styles.trail}
           aria-label={lang === "zh" ? "文章路径" : "Article path"}
         >
           <Link href={`/${lang}/articles`}>
-            {pageCopy[locale].articles.title}
+            <span aria-hidden="true">← </span>{pageCopy[locale].articles.title}
           </Link>
           <span aria-hidden="true">/</span>
-          <span>{channelLabel}</span>
-        </nav>
-        <header className="article-header">
+          <Link href={`/${lang}/articles?category=${meta.channel}`}>{channelLabel}</Link>
           <time dateTime={meta.date}>{meta.date}</time>
-          <h1 className="article-title">{meta.title}</h1>
-          {meta.summary && <p>{meta.summary}</p>}
+        </nav>
+        <header className={styles.heading}>
+          <h1>
+            {locale === "zh" && meta.title.includes("：") ? (
+              <>
+                {meta.title.slice(0, meta.title.indexOf("：") + 1)}
+                <br />
+                {meta.title.slice(meta.title.indexOf("：") + 1)}
+              </>
+            ) : meta.title}
+          </h1>
+          {meta.summary && <p>{articleIntro(meta, locale)}</p>}
+        </header>
+        <ArticleDiagram slug={slug} lang={locale} />
+        <div className={styles.prose}>
+          <MDXRemote
+            source={content}
+            options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+          />
+        </div>
+        <footer className={styles.footer}>
           {meta.tags.length > 0 && (
-            <div className="lab-tags">
+            <div className={styles.tags}>
               {meta.tags.map((tag) => (
-                <span key={tag}>{tag}</span>
+                <span key={tag}>#{tag}</span>
               ))}
             </div>
           )}
-        </header>
-        <article className="devlog-prose prose">
-          <MDXRemote source={content} />
-        </article>
-        <footer className="article-footer">
-          <Link href={`/${lang}/articles`}>{dict.back}</Link>
+          <div>
+            <Link href={`/${lang}/articles`}>← {dict.back}</Link>
+            <a href="#mainContent">{lang === "zh" ? "回到顶部" : "Back to top"} ↑</a>
+          </div>
         </footer>
-      </div>
+      </article>
     </main>
   );
 }

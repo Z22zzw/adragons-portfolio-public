@@ -1,0 +1,56 @@
+.mark {
+  display: block;
+  width: 134px;
+  height: auto;
+}
+
+.mark > * {
+  --ease: cubic-bezier(.72, 0, .18, 1);
+  transition: transform .54s var(--ease), clip-path .54s var(--ease);
+}
+
+/* Slide the remaining letters through the two initials' inner edges. */
+.middle, .end {
+  transform-box: fill-box;
+  clip-path: inset(0);
+}
+.mark[data-compact=true] {
+  --e: 46px;
+  --m: -23px;
+  --a: -46px;
+  --cut: 100%;
+}
+.initial, .middle { transform: translateX(var(--e, 0px)); }
+.monogram { transform: translateX(var(--m, 0px)); }
+.middle { clip-path: inset(0 var(--cut, 0%) 0 0); }
+.end {
+  transform: translateX(var(--a, 0px));
+  clip-path: inset(0 0 0 var(--cut, 0%));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover > .mark[data-compact=true] {
+    --e: 0px;
+    --m: 0px;
+    --a: 0px;
+    --cut: 0%;
+  }
+}
+a:focus-visible > .mark[data-compact=true] {
+  --e: 0px;
+  --m: 0px;
+  --a: 0px;
+  --cut: 0%;
+}
+
+@media (max-width: 890px) {
+  .mark { width: 108px; }
+}
+@media (max-width: 760px) {
+  .mark { width: clamp(94px, 30vw, 120px); }
+  .mark[data-compact=true] {
+    --e: 0px;
+    --m: -69px;
+    --a: -92px;
+  }
+}

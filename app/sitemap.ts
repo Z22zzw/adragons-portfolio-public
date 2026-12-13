@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { LOCALES } from "@/lib/dictionaries";
 import { getSortedPostsData } from "@/lib/posts";
-import { navigation } from "@/lib/portfolio";
+import { navigation, projects } from "@/lib/portfolio";
 import { localPath, SITE_URL } from "@/lib/site-metadata";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -25,5 +25,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   );
 
-  return [...pages, ...posts];
+  const cases = LOCALES.flatMap((lang) =>
+    projects.map(({ id }) => ({
+      url: `${SITE_URL}${localPath(lang, "projects")}/${id}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+  );
+
+  return [...pages, ...cases, ...posts];
 }

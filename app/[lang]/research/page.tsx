@@ -9,6 +9,8 @@ import {
   researchQuestions,
 } from "@/lib/portfolio";
 import { pageMetadata } from "@/lib/site-metadata";
+import { Note } from "./Note";
+import styles from "./research.module.css";
 
 interface Props {
   params: Promise<{ lang: string }>;
@@ -26,94 +28,73 @@ export default async function ResearchPage({ params }: Props) {
   const lang = raw as Locale;
   const c = pageCopy[lang].research;
   const posts = getSortedPostsData(lang);
+
   return (
-    <main id="mainContent" className={lang === "zh" ? "cjk-safe" : ""}>
-      <header className="page-masthead">
-        <div className="page">
-          <p className="page-kicker">{c.kicker}</p>
-          <h1 className="page-title">{c.title}</h1>
-        </div>
+    <main id="mainContent" className={styles.notebook}>
+      <header className={styles.intro}>
+        <h1>{c.title}</h1>
+        <p>
+          {lang === "zh"
+            ? "做项目时，有些问题总会再遇到。我把试过的办法和还没想明白的地方记在这里。"
+            : "These questions keep coming up in my projects. Here’s what I’ve tried and where I’m still stuck."}
+        </p>
       </header>
-      <section className="content-section">
-        <div className="page section-grid">
-          <p className="section-label">01 / {c.title}</p>
-          <div className="research-list">
-            {researchQuestions.map((q) => {
-              const relatedPosts = posts.filter((p) =>
-                q.relatedArticleSlugs[lang]?.includes(p.slug),
-              );
-              return (
-                <article className="research-entry" id={q.id} key={q.id}>
-                  <header className="research-head">
-                    <span className="item-index">
-                      Q{String(q.order).padStart(2, "0")}
-                    </span>
-                    <h2 className="research-title">
-                      {localized(q.title, lang)}
-                    </h2>
-                  </header>
-                  <div className="research-body">
-                    <div />
-                    <div className="research-content">
-                      <dl className="research-facts">
-                        <div>
-                          <dt>{c.hypothesis}</dt>
-                          <dd>{localized(q.hypothesis, lang)}</dd>
-                        </div>
-                        <div>
-                          <dt>{c.validation}</dt>
-                          <dd>{localized(q.validation, lang)}</dd>
-                        </div>
-                        <div>
-                          <dt>{c.openQuestion}</dt>
-                          <dd>{localized(q.openQuestion, lang)}</dd>
-                        </div>
-                      </dl>
-                      <aside>
-                        <Relation label={c.relatedProjects}>
-                          {q.relatedProjectIds.map((id) => {
-                            const p = projectById(id);
-                            return p ? (
-                              <Link key={id} href={`/${lang}/projects#${id}`}>
-                                {p.title}
-                              </Link>
-                            ) : null;
-                          })}
-                        </Relation>
-                        <Relation label={c.relatedArticles}>
-                          {relatedPosts.map((p) => (
-                            <Link
-                              key={p.slug}
-                              href={`/${lang}/devlog/${p.slug}`}
-                            >
-                              {p.title}
-                            </Link>
-                          ))}
-                        </Relation>
-                      </aside>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+
+      {researchQuestions.map((q, index) => {
+        const relatedPosts = posts.filter((p) =>
+          q.relatedArticleSlugs[lang]?.includes(p.slug),
+        );
+        return (
+          <Note key={q.id} id={q.id} initiallyOpen={index === 0}>
+            <summary className={styles.summary}>
+              <h2>
+                <span className={styles.index} aria-hidden="true">[{q.order}]</span>
+                <span>{localized(q.title, lang)}</span>
+                <span className={styles.toggle} aria-hidden="true" />
+              </h2>
+            </summary>
+            <div className={styles.body}>
+              <div className={styles.text}>
+                <p>{localized(q.hypothesis, lang)}</p>
+                <h3>{c.validation}</h3>
+                <p>{localized(q.validation, lang)}</p>
+                <div className={styles.openQuestion}>
+                  <h3>{c.openQuestion}</h3>
+                  <p>{localized(q.openQuestion, lang)}</p>
+                </div>
+              </div>
+              <aside className={styles.references}>
+                <h3>{c.relatedProjects}</h3>
+                {q.relatedProjectIds.map((id) => {
+                  const p = projectById(id);
+                  return p ? (
+                    <Link key={id} href={`/${lang}/projects/${id}`}>
+                      {p.title}
+                      <Arrow />
+                    </Link>
+                  ) : null;
+                })}
+                {relatedPosts.length > 0 && <h3>{c.relatedArticles}</h3>}
+                {relatedPosts.map((p) => (
+                  <Link key={p.slug} href={`/${lang}/devlog/${p.slug}`}>
+                    {p.title}
+                    <Arrow />
+                  </Link>
+                ))}
+              </aside>
+            </div>
+          </Note>
+        );
+      })}
     </main>
   );
 }
 
-function Relation({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+function Arrow() {
   return (
-    <section className="relation-group">
-      <p className="relation-label">{label}</p>
-      <div className="related-links">{children}</div>
-    </section>
+    <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"
+      stroke="currentColor" strokeWidth="1.6" fill="none">
+      <path d="M3 10h14m-6-6 6 6-6 6" />
+    </svg>
   );
 }

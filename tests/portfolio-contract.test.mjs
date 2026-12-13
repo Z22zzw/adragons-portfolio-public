@@ -27,6 +27,7 @@ function project(id = "alpha", order = 1) {
     featured: true,
     title: "Alpha",
     type: localized("System"),
+    summary: localized("A short description"),
     question: localized("Question"),
     status: localized("Active"),
     tags: ["test"],
@@ -85,6 +86,14 @@ test("accepts a complete portfolio fixture", () => {
     validatePortfolio(validPortfolio(), { articleSlugs }),
     [],
   );
+});
+
+test("requires a project summary in both languages", () => {
+  const portfolio = validPortfolio();
+  delete portfolio.projects[0].summary.en;
+
+  const errors = validatePortfolio(portfolio, { articleSlugs });
+  assert.ok(errors.some((error) => error.includes("projects[0].summary.en")));
 });
 
 test("rejects duplicate project IDs and order values", () => {
