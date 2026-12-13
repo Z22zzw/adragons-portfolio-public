@@ -1,0 +1,55 @@
+import type { Dictionary } from "./en";
+
+export const zh: Dictionary = {
+  archive: {
+    all_path: "归档",
+    blog_path: "技术博客",
+    thinking_path: "思考",
+    all_title: "全部写作",
+    blog_title: "技术博客",
+    thinking_title: "个人思考",
+    all_subtitle:
+      "技术笔记、构建记录和个人反思共享同一个长期文章库。",
+    blog_subtitle:
+      "关于 AI Agent、成本设计、证据对象和工作流可靠性的工程笔记。",
+    thinking_subtitle:
+      "关于学习、判断、构建，以及成为更完整操作者的个人文章。",
+    empty: "还没有公开文章。",
+    back: "返回归档",
+    featured: "精选",
+    channels: {
+      tech: "技术博客",
+      thinking: "思考",
+      build: "构建记录",
+    },
+  },
+  admin: {
+    path: "写作台",
+    title: "新建文章",
+    subtitle: "按 Ctrl+Enter 保存。先写中文，系统可以生成英文版本。",
+    login_title: "Owner 登录",
+    login_subtitle: "登录后进入私有写作台。token 只在本次请求中使用，不会出现在 URL。",
+    login_label: "Owner token",
+    login_placeholder: "输入本地环境变量中的 OWNER_MODE_TOKEN",
+    login_submit: "进入写作台",
+    login_submitting: "验证中...",
+    login_error: "登录失败，请检查 token 和当前环境。",
+    login_back: "返回首页",
+    label_title: "标题",
+    label_content: "内容（Markdown）",
+    placeholder_title: "笔记：...",
+    placeholder_content: "## 背景\n\n...",
+    btn_save: "保存文章",
+    btn_saving: "保存中...",
+    btn_clear: "清空",
+    hint_prefix: "草稿会保存在私有目录",
+    hint_link: "drafts/{lang}",
+    hint_suffix: "，审核后再手动移入 posts。",
+    error_required: "标题和内容都不能为空。",
+    success_zh_prefix: "已保存 drafts/zh ->",
+    success_en_prefix: "已保存 drafts/en ->",
+    btn_logout: "退出 owner 模式",
+    logout_error: "退出失败，请重试。",
+    error_prefix: "错误：",
+  },
+};
